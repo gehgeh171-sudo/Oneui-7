@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>One UI 7 x HyperOS Replica</title>
+    <style>
+        :root {
+            --hyper-radius: 22.5%; /* HyperOS signature squircle */
+            --bg-color: #000;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            background: var(--bg-color);
+            font-family: 'Segoe UI', sans-serif;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- AOD & Lockscreen --- */
+        #phone-container {
+            width: 380px;
+            height: 800px;
+            background: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=380&h=800') center/cover;
+            border-radius: 40px;
+            position: relative;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            overflow: hidden;
+        }
+
+        #aod-overlay {
+            position: absolute;
+            inset: 0;
+            background: black;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.6s ease;
+        }
+
+        .aod-clock {
+            color: rgba(255,255,255,0.8);
+            font-size: 64px;
+            font-weight: 200;
+        }
+
+        /* --- Home Screen --- */
+        #home-screen {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            padding: 100px 30px;
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 0.7s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        .icon {
+            width: 65px;
+            height: 65px;
+            background: #eee;
+            border-radius: var(--hyper-radius);
+            cursor: pointer;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+        }
+
+        .icon:active {
+            transform: scale(0.85);
+        }
+
+        /* --- App Opening Animation --- */
+        .app-window {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: white;
+            z-index: 20;
+            border-radius: 40px;
+            transform: scale(0);
+            opacity: 0;
+            transform-origin: center;
+            transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            flex-direction: column;
+            padding: 40px 20px;
+        }
+
+        .app-window.active {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .close-btn {
+            align-self: flex-start;
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 15px;
+            cursor: pointer;
+        }
+
+    </style>
+</head>
+<body>
+
+<div id="phone-container" onclick="unlock()">
+    <div id="aod-overlay">
+        <div class="aod-clock">12:00</div>
+        <p style="color: gray; font-size: 12px; margin-top: 20px;">Tap to unlock</p>
+    </div>
+
+    <div id="home-screen">
+        <div class="icon" style="background: #3498db;" onclick="openApp(event, 'Settings')">⚙️</div>
+        <div class="icon" style="background: #e74c3c;" onclick="openApp(event, 'Gallery')">🖼️</div>
+        <div class="icon" style="background: #2ecc71;" onclick="openApp(event, 'Phone')">📞</div>
+        <div class="icon" style="background: #f1c40f;" onclick="openApp(event, 'Music')">🎵</div>
+    </div>
+
+    <div id="app-view" class="app-window">
+        <div class="close-btn" onclick="closeApp(event)">← Back</div>
+        <h1 id="app-title" style="margin-top: 50px;">App Name</h1>
+        <div style="flex: 1; background: #fafafa; border-radius: 20px; margin-top: 20px;"></div>
+    </div>
+</div>
+
+<script>
+    const aod = document.getElementById('aod-overlay');
+    const home = document.getElementById('home-screen');
+    const appView = document.getElementById('app-view');
+    const appTitle = document.getElementById('app-title');
+
+    function unlock() {
+        aod.style.opacity = '0';
+        setTimeout(() => {
+            aod.style.display = 'none';
+            home.style.opacity = '1';
+            home.style.transform = 'scale(1)';
+        }, 500);
+    }
+
+    function openApp(e, title) {
+        e.stopPropagation();
+        appTitle.innerText = title;
+        
+        // One UI 7 Logic: Scale from the icon's position
+        const rect = e.target.getBoundingClientRect();
+        appView.style.transformOrigin = `${e.clientX - rect.left}px ${e.clientY - rect.top}px`;
+        
+        appView.classList.add('active');
+    }
+
+    function closeApp(e) {
+        e.stopPropagation();
+        appView.classList.remove('active');
+    }
+</script>
+
+</body>
+</html>
